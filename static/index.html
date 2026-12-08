@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopTop Live Studio — Ghi Live TikTok &amp; Douyin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="rec-dot"></span>
+        </div>
+        <div class="brand-text">
+          <h1>TopTop Live Studio</h1>
+          <p>Ghi trực tiếp TikTok &amp; Douyin · Xuất MP4 an toàn</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="status-pill" id="wsStatusPill" title="Trạng thái kết nối realtime">
+          <span class="dot"></span>
+          <span id="wsStatusText">Đang kết nối...</span>
+        </div>
+        <div class="status-pill subtle" id="ffmpegStatusPill" title="Trạng thái bộ xử lý FFmpeg">
+          <span class="dot"></span>
+          <span id="ffmpegStatusText">FFmpeg</span>
+        </div>
+        <button class="btn btn-ghost" id="btnOpenFolder" type="button" title="Mở thư mục chứa file video">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+          </svg>
+          <span>Mở thư mục</span>
+        </button>
+        <button class="btn btn-ghost" id="btnOpenSettings" type="button" title="Cài đặt thư mục lưu, Cookie, Proxy">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Cài đặt</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Capture Composer Card -->
+      <section class="composer-card">
+        <div class="composer-head">
+          <div>
+            <h2>Dán link livestream để bắt đầu ghi</h2>
+            <p class="muted">
+              Hỗ trợ quay nhiều phòng live cùng lúc · Ghi an toàn dạng TS và tự động đóng gói sang MP4 khi nhấn Dừng.
+            </p>
+          </div>
+          <div class="platform-chips">
+            <span class="chip chip-tiktok">TikTok Live</span>
+            <span class="chip chip-douyin">Douyin Live</span>
+          </div>
+        </div>
+
+        <form id="recordForm" class="composer-form" autocomplete="off">
+          <div class="url-row">
+            <div class="url-input-wrap">
+              <span class="detected-badge hidden" id="detectedPlatformBadge"></span>
+              <input
+                type="text"
+                id="liveUrlInput"
+                placeholder="Dán URL live TikTok / Douyin hoặc đoạn chia sẻ từ điện thoại (vd: https://www.tiktok.com/@user/live, https://live.douyin.com/...)"
+                required
+              />
+              <button type="button" class="clear-btn hidden" id="btnClearUrl" title="Xóa ô nhập">&times;</button>
+            </div>
+            <button type="button" class="btn btn-secondary" id="btnProbe">
+              <span>Kiểm tra</span>
+            </button>
+            <button type="submit" class="btn btn-record" id="btnStartRecord">
+              <span class="btn-dot"></span>
+              <span>Bắt đầu quay</span>
+            </button>
+          </div>
+
+          <!-- Probe Result Banner -->
+          <div class="probe-banner hidden" id="probeBanner"></div>
+
+          <!-- Collapsible Advanced Options -->
+          <details class="advanced-box">
+            <summary>Tùy chọn nâng cao (Chất lượng, Tên file, Cookie riêng)</summary>
+            <div class="advanced-grid">
+              <label class="field">
+                <span>Chất lượng ưu tiên</span>
+                <select id="qualitySelect">
+                  <option value="best">Cao nhất (Origin / Best)</option>
+                  <option value="hd">HD</option>
+                  <option value="sd">SD (nhẹ dung lượng)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Tên tệp tùy chỉnh (tùy chọn)</span>
+                <input type="text" id="customNameInput" placeholder="Để trống sẽ tự lấy tên chủ phòng" />
+              </label>
+              <label class="field field-wide">
+                <span>Cookie riêng cho phiên này (tùy chọn)</span>
+                <input
+                  type="text"
+                  id="sessionCookieInput"
+                  placeholder="Chỉ cần điền nếu phòng live yêu cầu đăng nhập hoặc giới hạn khu vực"
+                />
+              </label>
+            </div>
+          </details>
+        </form>
+      </section>
+
+      <!-- Active Recordings Section -->
+      <section class="panel-section">
+        <div class="section-header">
+          <div class="section-title-group">
+            <h3>Phiên đang ghi</h3>
+            <span class="count-badge" id="activeCountBadge">0</span>
+          </div>
+          <button class="btn btn-danger-outline hidden" id="btnStopAll" type="button">
+            Dừng tất cả &amp; Lưu MP4
+          </button>
+        </div>
+
+        <div id="activeSessionsGrid" class="sessions-grid"></div>
+        <div id="emptyActiveState" class="empty-state">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.6">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+            </svg>
+          </div>
+          <p class="empty-title">Chưa có phiên live nào đang quay</p>
+          <p class="empty-sub">
+            Dán link như <code>https://www.tiktok.com/@username/live</code>, <code>https://vt.tiktok.com/...</code>,
+            <code>https://live.douyin.com/123456</code> hoặc <code>https://v.douyin.com/...</code> vào ô phía trên và nhấn
+            <strong>Bắt đầu quay</strong>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Recordings Library & Session History -->
+      <section class="panel-section">
+        <div class="tabs-bar">
+          <button class="tab-btn active" data-tab="library" type="button">
+            Video MP4 đã lưu <span class="tab-count" id="libraryCountBadge">0</span>
+          </button>
+          <button class="tab-btn" data-tab="history" type="button">
+            Lịch sử phiên ghi <span class="tab-count" id="historyCountBadge">0</span>
+          </button>
+          <div class="save-path-hint" id="savePathHint"></div>
+        </div>
+
+        <div id="tabLibrary" class="tab-panel active">
+          <div id="recordingsList" class="recordings-list"></div>
+          <div id="emptyLibraryState" class="empty-state compact">
+            <p class="empty-title">Chưa có file video nào trong thư mục lưu</p>
+            <p class="empty-sub">Sau khi nhấn Dừng một phiên live, file MP4 hoàn chỉnh sẽ xuất hiện ngay tại đây.</p>
+          </div>
+        </div>
+
+        <div id="tabHistory" class="tab-panel">
+          <div id="historyList" class="history-list"></div>
+          <div id="emptyHistoryState" class="empty-state compact">
+            <p class="empty-title">Chưa có lịch sử phiên ghi</p>
+            <p class="empty-sub">Các phiên đã hoàn tất hoặc gặp lỗi sẽ hiển thị tại đây cùng nhật ký chi tiết.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Video Preview Modal -->
+  <div class="modal-backdrop hidden" id="videoModal">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h3 id="videoModalTitle">Xem video</h3>
+        <button class="icon-close" id="btnCloseVideoModal" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <video id="videoPlayer" controls playsinline></video>
+      </div>
+      <div class="modal-footer">
+        <a id="videoDownloadLink" class="btn btn-primary" download>Tải xuống MP4</a>
+        <button class="btn btn-ghost" id="btnCloseVideoModal2" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Cài đặt TopTop Live Studio</h3>
+        <button class="icon-close" id="btnCloseSettingsModal" type="button">&times;</button>
+      </div>
+      <form id="settingsForm" class="modal-body settings-form">
+        <label class="field">
+          <span>Thư mục lưu file MP4</span>
+          <input type="text" id="settingOutputDir" placeholder="D:\toptop-tool\recordings" required />
+        </label>
+        <label class="field">
+          <span>Chất lượng mặc định</span>
+          <select id="settingDefaultQuality">
+            <option value="best">Cao nhất (Origin / Best)</option>
+            <option value="hd">HD</option>
+            <option value="sd">SD</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Cookie TikTok mặc định (tùy chọn)</span>
+          <textarea
+            id="settingTiktokCookie"
+            rows="2"
+            placeholder="Dán chuỗi Cookie từ trình duyệt khi xem tiktok.com (chỉ cần khi phòng yêu cầu đăng nhập)"
+          ></textarea>
+        </label>
+        <label class="field">
+          <span>Cookie Douyin mặc định (tùy chọn)</span>
+          <textarea
+            id="settingDouyinCookie"
+            rows="2"
+            placeholder="Dán chuỗi Cookie từ live.douyin.com nếu Douyin yêu cầu xác thực phiên"
+          ></textarea>
+        </label>
+        <label class="field">
+          <span>Proxy HTTP/SOCKS (tùy chọn)</span>
+          <input type="text" id="settingProxy" placeholder="VD: http://127.0.0.1:7890" />
+        </label>
+        <div class="modal-footer inline">
+          <button class="btn btn-ghost" id="btnCancelSettings" type="button">Hủy</button>
+          <button class="btn btn-primary" type="submit">Lưu cài đặt</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+recordings/
+data/
+*.ts
+*.mp4
+*.mkv
+*.flv
+.pytest_cache/
